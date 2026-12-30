@@ -60,6 +60,8 @@ button:hover{filter:brightness(.96)}
 <div class="controls">
  <div><label for="student">Nama murid</label><select id="student"></select></div>
  <div><label for="teacher">Nama Guru Kelas</label><input id="teacher" type="text" placeholder="Masukkan nama guru kelas"></div>
+ <div><label for="parentName">Nama Ibu Bapa / Penjaga</label><input id="parentName" type="text" placeholder="Masukkan nama ibu bapa / penjaga"></div>
+ <div><label for="parentPhone">Nombor Telefon Ibu Bapa / Penjaga</label><input id="parentPhone" type="tel" inputmode="tel" placeholder="Contoh: 0123456789"></div>
 </div>
 <div style="margin-top:20px">
 <h2>2. Senarai Buku dan Keperluan Tahun 5</h2>
@@ -223,19 +225,19 @@ function numberToMalay(n){
 }
 
 function makeReceipt(){
- const arr=selected(),teacher=document.getElementById('teacher').value.trim()||'____________________________';
+ const arr=selected(),teacher=document.getElementById('teacher').value.trim()||'____________________________',parentName=document.getElementById('parentName').value.trim()||'____________________________',parentPhone=document.getElementById('parentPhone').value.trim()||'____________________________';
  const name=students[current],today=new Date().toLocaleDateString('ms-MY',{day:'2-digit',month:'long',year:'numeric'});
  const receiptNo='T5-2027-'+String(current+1).padStart(3,'0');
  const keys=Object.keys(arr).filter(i=>Number(arr[i])>0);
  const rows=keys.length?keys.map((i,n)=>`<tr><td>${n+1}</td><td>${items[Number(i)][0]}</td><td style="text-align:center">${arr[i]}</td><td style="text-align:right">${money(items[Number(i)][1])}</td><td style="text-align:right">${money(items[Number(i)][1]*Number(arr[i]))}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center">Tiada item direkodkan</td></tr>';
  document.getElementById('receiptContent').innerHTML=`
  <div class="receipt-head"><h2>RESIT BAYARAN</h2><p><b>BAYARAN BUKU DAN KEPERLUAN SEKOLAH 2027</b></p><p>TAHUN 5 DELIMA</p></div>
- <div class="receipt-meta"><div><b>No. Resit:</b> ${receiptNo}</div><div><b>Tarikh:</b> ${today}</div><div style="grid-column:1/-1"><b>Nama Murid:</b> ${escapeHTML(name)}</div></div>
+ <div class="receipt-meta"><div><b>No. Resit:</b> ${receiptNo}</div><div><b>Tarikh:</b> ${today}</div><div style="grid-column:1/-1"><b>Nama Murid:</b> ${escapeHTML(name)}</div><div style="grid-column:1/-1"><b>Nama Ibu Bapa / Penjaga:</b> ${escapeHTML(parentName)}</div><div style="grid-column:1/-1"><b>Nombor Telefon Ibu Bapa / Penjaga:</b> ${escapeHTML(parentPhone)}</div></div>
  <table><thead><tr><th style="width:38px">Bil.</th><th>Butiran</th><th style="text-align:center;width:65px">Kuantiti</th><th style="text-align:right;width:105px">Harga seunit</th><th style="text-align:right;width:110px">Jumlah (RM)</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="receipt-total">JUMLAH BAYARAN: ${money(sum(arr))}</div>
  <p style="margin-top:8px;font-size:13px"><b>Jumlah dalam perkataan:</b> ${numberToMalay(sum(arr))}</p>
  <p style="margin-top:18px;font-size:13px">Terima kasih. Sila simpan resit ini sebagai bukti pembayaran.</p>
- <div class="signatures"><div><div class="sign-line">Nama Guru Kelas: ${escapeHTML(teacher)}</div><div style="margin-top:35px">Tandatangan: __________________________</div></div><div><div class="sign-line">Nama Ibu Bapa / Penjaga: __________________________</div><div style="margin-top:35px">Tandatangan: __________________________</div></div></div>`;
+ <div class="signatures"><div><div class="sign-line">Nama Guru Kelas: ${escapeHTML(teacher)}</div><div style="margin-top:35px">Tandatangan: __________________________</div></div><div><div class="sign-line">Nama Ibu Bapa / Penjaga: ${escapeHTML(parentName)}</div><div style="margin-top:35px">Tandatangan: __________________________</div></div></div>`;
  document.getElementById('app').style.display='none';document.getElementById('overview').style.display='none';document.getElementById('receipt').style.display='block';
 }
 document.getElementById('receiptBtn').addEventListener('click',makeReceipt);
