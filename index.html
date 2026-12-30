@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayaran Buku & Keperluan Sekolah 2027 — Tahun 5</title>
+<style>
+:root{--navy:#12345a;--blue:#1f5f99;--light:#eef5fb;--gold:#f2c14e;--ink:#1d2939;--muted:#667085;--line:#d8e0e8;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#102b4c,#1f5f99);color:#fff;padding:26px 20px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+header h1{font-size:clamp(21px,3vw,30px);margin:0 0 7px}header p{margin:0;color:#dceafa}
+main{max-width:1100px;margin:22px auto;padding:0 16px 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #1b35500b}
+h2{font-size:19px;margin:0 0 15px;color:var(--navy)}
+.controls{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:7px;color:#344054}
+select,input[type=text]{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;background:#fff}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#edf3f9;color:var(--navy)}td.price,th.price{text-align:right;white-space:nowrap}
+.item-check{width:19px;height:19px;accent-color:var(--green);vertical-align:middle}
+.item-name{font-weight:600}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;background:#f0f7ff;border:1px solid #cfe1f4;border-radius:12px;padding:16px;margin-top:16px}
+.total-label{font-size:14px;color:#475467}.total{font-size:27px;font-weight:800;color:var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#e8eef5;color:var(--navy)}.green{background:var(--green);color:white}
+button:hover{filter:brightness(.96)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px;color:var(--navy)}
+#receipt{display:none}
+.receipt-paper{max-width:760px;margin:auto;border:1px solid #cbd5e1;padding:34px;background:white;color:#111}
+.receipt-head{text-align:center;border-bottom:2px solid #222;padding-bottom:15px;margin-bottom:18px}
+.receipt-head h2{color:#111;font-size:22px;margin:0 0 6px}.receipt-head p{margin:3px 0;font-size:13px}
+.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin:18px 0;font-size:14px}
+.receipt-paper table th{background:#f0f0f0;color:#111}.receipt-paper table td,.receipt-paper table th{border:1px solid #bbb}
+.receipt-total{text-align:right;font-size:19px;font-weight:800;margin-top:16px}
+.signatures{display:grid;grid-template-columns:1fr 1fr;gap:45px;margin-top:65px;font-size:13px}
+.sign-line{border-top:1px solid #111;padding-top:8px;min-height:35px}
+@media(max-width:650px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.panel{padding:15px}th,td{padding:9px 6px;font-size:12px}.receipt-paper{padding:18px}.receipt-meta{grid-template-columns:1fr}.signatures{gap:20px}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}
+ header,main>*:not(#receipt){display:none!important}
+ main{margin:0;padding:0;max-width:none}
+ #receipt{display:block!important}
+ .receipt-paper{border:0;padding:0;max-width:none}
+ .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>BAYARAN BUKU DAN KEPERLUAN SEKOLAH 2027</h1>
+<p>KELAS : TAHUN 5 DELIMA</p>
+</div></header>
+<main>
+<section class="panel" id="app">
+<h2>1. Pilih Murid</h2>
+<div class="controls">
+ <div><label for="student">Nama murid</label><select id="student"></select></div>
+ <div><label for="teacher">Nama Guru Kelas</label><input id="teacher" type="text" placeholder="Masukkan nama guru kelas"></div>
+</div>
+<div style="margin-top:20px">
+<h2>2. Senarai Buku dan Keperluan Tahun 5</h2>
+<table>
+<thead><tr><th style="width:42px">Bil.</th><th>Jenis buku / keperluan</th><th class="price">Harga seunit</th><th style="width:105px;text-align:center">Kuantiti</th><th class="price">Jumlah harga</th></tr></thead>
+<tbody id="items"></tbody>
+</table>
+<div class="summary">
+ <div><div class="total-label">Jumlah bayaran murid dipilih</div><div class="total" id="studentTotal">RM0.00</div></div>
+ <div><div class="total-label">Item ditandakan</div><strong id="itemCount">0 item</strong></div>
+</div>
+<div class="actions">
+<button class="primary" id="receiptBtn">Jana Resit Murid</button>
+<button class="secondary" id="clearBtn">Kosongkan tanda murid ini</button>
+</div>
+<p class="note">Masukkan kuantiti bagi setiap item yang diperlukan oleh murid. Rekod tanda disimpan secara berasingan bagi setiap murid pada pelayar/peranti ini. Pastikan tidak memadam data pelayar jika mahu mengekalkan rekod.</p>
+</section>
+
+<section class="panel" id="overview">
+<h2>3. Ringkasan Keseluruhan Kelas</h2>
+<div class="stats">
+<div class="stat"><small>Bilangan murid</small><strong id="studentCount">21 orang</strong></div>
+<div class="stat"><small>Jumlah kutipan semua murid</small><strong id="classTotal">RM0.00</strong></div>
+<div class="stat"><small>Jumlah item dibayar</small><strong id="classItems">0 item</strong></div>
+</div>
+<p class="note">Ringkasan ini menjumlahkan item yang ditandakan bagi kesemua murid dalam senarai.</p>
+</section>
+
+<section id="receipt">
+<div class="receipt-paper" id="receiptContent"></div>
+<div class="actions no-print" style="justify-content:center">
+<button class="green" id="printPdfBtn">Cetak / Simpan PDF</button>
+<button class="primary" id="downloadBtn">Muat Turun Resit (HTML)</button>
+<button class="secondary" id="backBtn">Kembali ke aplikasi</button>
+</div>
+<p class="note no-print" style="text-align:center">Untuk menyimpan resit sebagai PDF, pilih “Muat Turun Resit (PDF)” atau “Cetak / Simpan PDF”, kemudian pilih “Save as PDF” / “Simpan sebagai PDF” pada dialog cetakan.</p>
+</section>
+</main>
+<script>
+const students=[
+"ABEL A/L NASRIE",
+"AFIF DANISH BIN KAMARUL LIZAN",
+"AMIRA BINTI ASRILZAL",
+"ANDRIEN",
+"ANDRYANA ANATASIA A/P SUKAR",
+"ARFIN A/L YUSOF",
+"DANIEL A/L ADAM",
+"FAREZWAN MAZIEDAN A/L MAZEAWAN",
+"FIRASH RAYQAL",
+"INAS BINTI FAIZUL",
+"IZAM A/L JOHAR",
+"MASHA LIAYANA A/P ACHAM",
+"MIRA A/P ABU BAKAR",
+"MUHAMMAD N BIN MUHAMMAD ZACK",
+"MUHAMMAD RIDZWAN BIN ABDULLAH",
+"MUNSAFUWAN A/L JOHAN",
+"NAUFAL AIRISH BIN ERIE JIESSUAN",
+"NELLIYA SHUZANA A/P NIZAM",
+"RONNIE A/L ABIDIN",
+"ROYSHAHLI A/L ROSSILEE",
+"NUR ATIJAH BINTI SAPIAN"
+];
+const items=[
+["Buku Garis Satu",1.00],
+["Buku Petak sederhana Kecil",1.00],
+["Buku Aktiviti Pendidikan Moral",10.00],
+["Buku Aktiviti Bahasa Melayu",10.00],
+["Buku Penulisan",2.50],
+["Tanda Nama (Sulam)",6.00],
+["Lencana Sulam",1.00],
+["UASA",10.00]
+];
+const student=document.getElementById('student'), itemBody=document.getElementById('items');
+let records=JSON.parse(localStorage.getItem('bayaranT5Delima_2027_v2')||'{}');
+let current=0;
+// Tukar rekod format lama (senarai indeks) kepada format kuantiti.
+Object.keys(records).forEach(k=>{
+ if(Array.isArray(records[k])){const obj={};records[k].forEach(i=>obj[i]=1);records[k]=obj;}
+});
+const money=n=>'RM'+Number(n).toFixed(2);
+function save(){localStorage.setItem('bayaranT5Delima_2027_v2',JSON.stringify(records))}
+function selected(){return records[current]||{}}
+function quantity(i){return Number(selected()[i]||0)}
+function renderStudents(){
+ document.getElementById('studentCount').textContent=students.length+' orang';
+ student.innerHTML=students.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+}
+function renderItems(){
+ itemBody.innerHTML=items.map((it,i)=>{
+  const q=quantity(i);
+  return `<tr><td>${i+1}</td><td class="item-name">${it[0]}</td>
+   <td class="price">${money(it[1])}</td>
+   <td style="text-align:center"><input class="qty-input" type="number" min="0" step="1" inputmode="numeric" data-index="${i}" value="${q}" style="width:76px;padding:8px;border:1px solid #cbd5e1;border-radius:7px;text-align:center" aria-label="Kuantiti ${it[0]}"></td>
+   <td class="price" id="lineTotal${i}">${money(it[1]*q)}</td></tr>`;
+ }).join('');
+ itemBody.querySelectorAll('.qty-input').forEach(inp=>inp.addEventListener('input',e=>{
+  const idx=Number(e.target.dataset.index);
+  const q=Math.max(0,Math.floor(Number(e.target.value)||0));
+  if(!records[current])records[current]={};
+  if(q>0)records[current][idx]=q;else delete records[current][idx];
+  document.getElementById('lineTotal'+idx).textContent=money(items[idx][1]*q);
+  save();updateTotals();
+ }));
+ updateTotals();
+}
+function sum(obj){
+ return Object.entries(obj||{}).reduce((total,[i,q])=>total+items[Number(i)][1]*Number(q),0);
+}
+function updateTotals(){
+ const rec=selected(),keys=Object.keys(rec).filter(i=>Number(rec[i])>0);
+ document.getElementById('studentTotal').textContent=money(sum(rec));
+ document.getElementById('itemCount').textContent=keys.length+' jenis item · '+keys.reduce((n,i)=>n+Number(rec[i]),0)+' unit';
+ document.getElementById('classTotal').textContent=money(Object.values(records).reduce((s,a)=>s+sum(a),0));
+ const all=Object.values(records).reduce((n,a)=>n+Object.keys(a||{}).filter(i=>Number(a[i])>0).length,0);
+ document.getElementById('classItems').textContent=all+' jenis item';
+}
+student.addEventListener('change',()=>{current=Number(student.value);renderItems()});
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Kosongkan semua kuantiti untuk murid ini?')){records[current]={};save();renderItems()}});
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function numberToMalay(n){
+ const ones=['','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan'];
+ function under1000(x){
+  let out='';
+  if(x>=100){
+   const h=Math.floor(x/100); x%=100;
+   out += (h===1?'seratus':ones[h]+' ratus');
+   if(x) out+=' ';
+  }
+  if(x>=20){
+   const t=Math.floor(x/10),u=x%10;
+   out+=ones[t]+' puluh';
+   if(u) out+=' '+ones[u];
+  }else if(x>=12){
+   out+=ones[x-10]+' belas';
+  }else if(x===11){
+   out+='sebelas';
+  }else if(x===10){
+   out+='sepuluh';
+  }else if(x>0){
+   out+=ones[x];
+  }
+  return out;
+ }
+ function whole(x){
+  if(x===0)return 'kosong';
+  let parts=[];
+  if(x>=1000000){
+   const m=Math.floor(x/1000000); parts.push((m===1?'sejuta':under1000(m)+' juta')); x%=1000000;
+  }
+  if(x>=1000){
+   const k=Math.floor(x/1000); parts.push((k===1?'seribu':under1000(k)+' ribu')); x%=1000;
+  }
+  if(x>0)parts.push(under1000(x));
+  return parts.join(' ').replace(/\s+/g,' ').trim();
+ }
+ const cents=Math.round(Number(n)*100);
+ const ringgit=Math.floor(cents/100),sen=cents%100;
+ let words=whole(ringgit)+' ringgit';
+ if(sen>0)words+=' '+under1000(sen)+' sen';
+ return words.charAt(0).toUpperCase()+words.slice(1);
+}
+
+function makeReceipt(){
+ const arr=selected(),teacher=document.getElementById('teacher').value.trim()||'____________________________';
+ const name=students[current],today=new Date().toLocaleDateString('ms-MY',{day:'2-digit',month:'long',year:'numeric'});
+ const receiptNo='T5-2027-'+String(current+1).padStart(3,'0');
+ const keys=Object.keys(arr).filter(i=>Number(arr[i])>0);
+ const rows=keys.length?keys.map((i,n)=>`<tr><td>${n+1}</td><td>${items[Number(i)][0]}</td><td style="text-align:center">${arr[i]}</td><td style="text-align:right">${money(items[Number(i)][1])}</td><td style="text-align:right">${money(items[Number(i)][1]*Number(arr[i]))}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center">Tiada item direkodkan</td></tr>';
+ document.getElementById('receiptContent').innerHTML=`
+ <div class="receipt-head"><h2>RESIT BAYARAN</h2><p><b>BAYARAN BUKU DAN KEPERLUAN SEKOLAH 2027</b></p><p>TAHUN 5 DELIMA</p></div>
+ <div class="receipt-meta"><div><b>No. Resit:</b> ${receiptNo}</div><div><b>Tarikh:</b> ${today}</div><div style="grid-column:1/-1"><b>Nama Murid:</b> ${escapeHTML(name)}</div></div>
+ <table><thead><tr><th style="width:38px">Bil.</th><th>Butiran</th><th style="text-align:center;width:65px">Kuantiti</th><th style="text-align:right;width:105px">Harga seunit</th><th style="text-align:right;width:110px">Jumlah (RM)</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="receipt-total">JUMLAH BAYARAN: ${money(sum(arr))}</div>
+ <p style="margin-top:8px;font-size:13px"><b>Jumlah dalam perkataan:</b> ${numberToMalay(sum(arr))}</p>
+ <p style="margin-top:18px;font-size:13px">Terima kasih. Sila simpan resit ini sebagai bukti pembayaran.</p>
+ <div class="signatures"><div><div class="sign-line">Nama Guru Kelas: ${escapeHTML(teacher)}</div><div style="margin-top:35px">Tandatangan: __________________________</div></div><div><div class="sign-line">Nama Ibu Bapa / Penjaga: __________________________</div><div style="margin-top:35px">Tandatangan: __________________________</div></div></div>`;
+ document.getElementById('app').style.display='none';document.getElementById('overview').style.display='none';document.getElementById('receipt').style.display='block';
+}
+document.getElementById('receiptBtn').addEventListener('click',makeReceipt);
+document.getElementById('printPdfBtn').addEventListener('click',()=>window.print());
+document.getElementById('backBtn').addEventListener('click',()=>{document.getElementById('receipt').style.display='none';document.getElementById('app').style.display='block';document.getElementById('overview').style.display='block'});
+
+
+renderStudents();renderItems();
+</script>
+</body>
+</html>
